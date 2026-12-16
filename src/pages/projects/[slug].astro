@@ -38,8 +38,8 @@ const projectJsonLd = {
   canonicalPath={`/projects/${project.slug}`}
   jsonLd={projectJsonLd}
 >
-  <article class="pt-28 sm:pt-36 pb-16 sm:pb-24">
-    <div class="site-container space-y-12 sm:space-y-16">
+  <article class="pt-24 sm:pt-32 pb-14 sm:pb-20">
+    <div class="site-container space-y-10 sm:space-y-14">
       {/* Top Navigation Back Link */}
       <div>
         <a
@@ -79,8 +79,8 @@ const projectJsonLd = {
         </div>
       </header>
 
-      {/* Hero Cover Image */}
-      <figure class="rounded-[28px] overflow-hidden border border-[#E9ECEA]/12 bg-[#24292B] aspect-[16/9]">
+      {/* Hero Cover Image (height-constrained so it never overwhelms the viewport) */}
+      <figure class="rounded-[28px] overflow-hidden border border-[#E9ECEA]/12 bg-[#24292B] aspect-[16/9] max-h-[520px] w-full">
         <img
           src={project.coverImage}
           alt={project.coverAlt}
@@ -88,6 +88,7 @@ const projectJsonLd = {
           style={`object-position: ${project.coverPosition ?? 'center'}`}
           loading="eager"
           decoding="async"
+          fetchpriority="high"
         />
       </figure>
 
@@ -126,15 +127,17 @@ const projectJsonLd = {
 
       {/* Gallery */}
       {project.gallery.length > 0 && (
-        <section class="space-y-6 pt-4" aria-label="Project visuals">
+        <section class="space-y-6 pt-2" aria-label="Project visuals">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             {project.gallery.map((item) => (
               <figure
                 class={`space-y-3 ${
-                  item.aspect === 'wide' && project.gallery.length === 1 ? 'md:col-span-2' : ''
+                  item.aspect === 'wide' && project.gallery.length === 1
+                    ? 'md:col-span-2 max-w-[920px]'
+                    : ''
                 }`}
               >
-                <div class="rounded-[22px] overflow-hidden border border-[#E9ECEA]/12 bg-[#24292B] aspect-[16/10]">
+                <div class="rounded-[22px] overflow-hidden border border-[#E9ECEA]/12 bg-[#24292B] aspect-[16/10] max-h-[400px]">
                   <img
                     src={item.src}
                     alt={item.alt}

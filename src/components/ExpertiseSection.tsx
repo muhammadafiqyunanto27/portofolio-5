@@ -14,11 +14,11 @@ export function ExpertiseSection() {
   return (
     <section
       id="expertise"
-      className="py-20 sm:py-28 border-t hairline"
+      className="py-16 sm:py-24 border-t hairline"
       aria-labelledby="expertise-heading"
     >
       <div className="site-container">
-        <Reveal className="space-y-2.5 mb-12 sm:mb-14">
+        <Reveal className="space-y-2 mb-10 sm:mb-12">
           <p className="text-sm text-[#789B96] font-medium">Expertise</p>
           <h2 id="expertise-heading" className="heading-section text-[#E9ECEA] max-w-[22ch]">
             Focused capabilities across design and engineering.

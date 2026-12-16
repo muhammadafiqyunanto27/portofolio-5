@@ -2,22 +2,25 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { studioInfo } from '../data/studio';
+import { usePageReady } from './MotionPrimitives';
 
 interface NavbarProps {
   currentPath: string;
 }
 
 const navLinks = [
-  { label: 'Work', href: '/#work' },
-  { label: 'About', href: '/#about' },
-  { label: 'Expertise', href: '/#expertise' },
-  { label: 'Approach', href: '/#approach' },
+  { id: 'work', label: 'Work', href: '/#work' },
+  { id: 'about', label: 'About', href: '/#about' },
+  { id: 'expertise', label: 'Expertise', href: '/#expertise' },
+  { id: 'approach', label: 'Approach', href: '/#approach' },
 ];
 
 export function Navbar({ currentPath }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
   const prefersReduced = useReducedMotion();
+  const pageReady = usePageReady();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -25,6 +28,31 @@ export function Navbar({ currentPath }: NavbarProps) {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (currentPath !== '/') return;
+    const sectionIds = navLinks.map((l) => l.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-32% 0px -48% 0px', threshold: [0.1, 0.35] },
+    );
+
+    for (const el of elements) observer.observe(el);
+    return () => observer.disconnect();
+  }, [currentPath]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -37,7 +65,12 @@ export function Navbar({ currentPath }: NavbarProps) {
   const isProjectPage = currentPath.startsWith('/projects/');
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-4 sm:pt-5">
+    <motion.header
+      className="fixed inset-x-0 top-0 z-40 pointer-events-none pt-4 sm:pt-5"
+      initial={prefersReduced ? false : { opacity: 0, y: -14 }}
+      animate={pageReady ? { opacity: 1, y: 0 } : prefersReduced ? { opacity: 1 } : { opacity: 0, y: -14 }}
+      transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="site-container flex justify-center">
         <nav
           aria-label="Primary"
@@ -55,17 +88,26 @@ export function Navbar({ currentPath }: NavbarProps) {
           {/* Desktop Navigation */}
           <ul className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
-              const isActive = isProjectPage && link.label === 'Work';
+              const isActive =
+                (isProjectPage && link.id === 'work') ||
+                (currentPath === '/' && activeSection === link.id);
               return (
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className={`px-3.5 py-1.5 text-[0.875rem] rounded-[999px] transition-colors duration-200 ${
+                    className={`relative px-3.5 py-1.5 text-[0.875rem] rounded-[999px] transition-colors duration-200 inline-block ${
                       isActive
-                        ? 'text-[#E9ECEA] bg-[#E9ECEA]/10'
-                        : 'text-[#B9C0BE] hover:text-[#E9ECEA] hover:bg-[#E9ECEA]/[0.06]'
+                        ? 'text-[#E9ECEA]'
+                        : 'text-[#B9C0BE] hover:text-[#E9ECEA] hover:bg-[#E9ECEA]/[0.05]'
                     }`}
                   >
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        className="absolute inset-0 rounded-[999px] bg-[#E9ECEA]/10 border border-[#E9ECEA]/14 -z-10"
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    )}
                     {link.label}
                   </a>
                 </li>
@@ -74,13 +116,15 @@ export function Navbar({ currentPath }: NavbarProps) {
           </ul>
 
           <div className="hidden md:flex items-center">
-            <a
+            <motion.a
               href="/#contact"
+              whileHover={prefersReduced ? undefined : { scale: 1.02 }}
+              whileTap={prefersReduced ? undefined : { scale: 0.97 }}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[0.85rem] font-medium text-[#E9ECEA] bg-[#E9ECEA]/[0.08] hover:bg-[#E9ECEA]/[0.14] border border-[#E9ECEA]/15 rounded-[999px] transition-colors duration-200"
             >
               <span>Contact</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-[#C9D99B]" aria-hidden="true" />
-            </a>
+            </motion.a>
           </div>
 
           {/* Mobile Menu Trigger */}
@@ -133,6 +177,6 @@ export function Navbar({ currentPath }: NavbarProps) {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }

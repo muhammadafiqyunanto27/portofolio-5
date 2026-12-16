@@ -19,12 +19,12 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="py-20 sm:py-28 border-t hairline"
+      className="py-16 sm:py-24 border-t hairline"
       aria-labelledby="contact-heading"
     >
       <div className="site-container">
         <Reveal>
-          <div className="relative rounded-[28px] overflow-hidden glass-frosted p-8 sm:p-12 lg:p-16">
+          <div className="relative rounded-[28px] overflow-hidden glass-frosted glass-interactive p-7 sm:p-11 lg:p-14">
             <div className="max-w-[640px] space-y-6">
               <p className="text-sm text-[#789B96] font-medium">Contact</p>
               <h2 id="contact-heading" className="heading-section text-[#E9ECEA]">

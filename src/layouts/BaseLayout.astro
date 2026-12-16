@@ -70,22 +70,132 @@ const structuredData = jsonLd ?? defaultJsonLd;
       rel="stylesheet"
     />
 
+    <noscript>
+      <style>
+        #page-loader {
+          display: none !important;
+        }
+        [data-page-shell] {
+          opacity: 1 !important;
+          visibility: visible !important;
+        }
+      </style>
+    </noscript>
+
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body class="ambient-canvas min-h-screen flex flex-col">
-    <a
-      href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 glass-smoked px-4 py-2 text-sm text-[#E9ECEA] rounded-[10px]"
+    {/* Full-Screen Initial Loading Overlay (present from initial HTML render) */}
+    <div
+      id="page-loader"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading portfolio"
+      data-state="active"
+      data-progress="start"
     >
-      Skip to content
-    </a>
+      <div class="glass-frosted rounded-[22px] px-7 py-6 w-[min(86vw,300px)] space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          <span class="font-display text-base font-semibold tracking-[-0.03em] text-[#E9ECEA]">
+            {studioInfo.wordmark}
+          </span>
+          <span class="font-mono-tech text-[11px] text-[#8F9896]">2026</span>
+        </div>
+        <div class="h-[2px] w-full rounded-full bg-[#E9ECEA]/12 overflow-hidden">
+          <div class="loader-bar-fill h-full w-full bg-[#C9D99B]" />
+        </div>
+      </div>
+    </div>
 
-    <Navbar client:load currentPath={Astro.url.pathname} />
+    <div data-page-shell class="min-h-screen flex flex-col">
+      <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 glass-smoked px-4 py-2 text-sm text-[#E9ECEA] rounded-[10px]"
+      >
+        Skip to content
+      </a>
 
-    <main id="main-content" class="flex-1">
-      <slot />
-    </main>
+      <Navbar client:load currentPath={Astro.url.pathname} />
 
-    <Footer />
+      <main id="main-content" class="flex-1">
+        <slot />
+      </main>
+
+      <Footer />
+    </div>
+
+    <script is:inline>
+      (() => {
+        const loader = document.getElementById('page-loader');
+        const root = document.documentElement;
+        if (!loader) {
+          root.dataset.ready = 'true';
+          return;
+        }
+
+        const reducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let hasVisited = false;
+        try {
+          hasVisited = sessionStorage.getItem('kieran_portfolio_loaded') === '1';
+        } catch {
+          hasVisited = false;
+        }
+
+        const minDuration = reducedMotion ? 80 : hasVisited ? 240 : 560;
+        const maxFallback = 1500;
+        const startTime = performance.now();
+        let finished = false;
+
+        requestAnimationFrame(() => {
+          loader.setAttribute('data-progress', 'mid');
+        });
+
+        const finishLoading = () => {
+          if (finished) return;
+          finished = true;
+
+          try {
+            sessionStorage.setItem('kieran_portfolio_loaded', '1');
+          } catch {
+            // ignore storage restrictions
+          }
+
+          loader.setAttribute('data-progress', 'full');
+
+          const exitDelay = reducedMotion ? 40 : 140;
+          setTimeout(() => {
+            root.dataset.ready = 'true';
+            loader.setAttribute('data-state', 'exiting');
+            window.dispatchEvent(new CustomEvent('page:ready'));
+
+            setTimeout(() => {
+              loader.setAttribute('data-state', 'done');
+            }, reducedMotion ? 140 : 500);
+          }, exitDelay);
+        };
+
+        const fontsPromise =
+          document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+
+        const criticalImg = document.querySelector('img[loading="eager"]');
+        const imgPromise =
+          criticalImg && !criticalImg.complete
+            ? new Promise((resolve) => {
+                criticalImg.addEventListener('load', resolve, { once: true });
+                criticalImg.addEventListener('error', resolve, { once: true });
+              })
+            : Promise.resolve();
+
+        Promise.all([fontsPromise, imgPromise]).then(() => {
+          const elapsed = performance.now() - startTime;
+          const remaining = Math.max(0, minDuration - elapsed);
+          setTimeout(finishLoading, remaining);
+        });
+
+        // Hard fallback so the page can never be locked
+        setTimeout(finishLoading, maxFallback);
+      })();
+    </script>
   </body>
 </html>

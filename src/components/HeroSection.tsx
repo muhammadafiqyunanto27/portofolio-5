@@ -2,71 +2,120 @@ import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { studioInfo } from '../data/studio';
+import { usePageReady } from './MotionPrimitives';
+
+const headlineLines = ['Digital craft shaped', 'by light, depth, and', 'quiet precision.'];
 
 export function HeroSection() {
   const containerRef = useRef<HTMLElement>(null);
   const prefersReduced = useReducedMotion();
+  const pageReady = usePageReady();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end start'],
   });
 
-  const imageY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
+  const imageY = useTransform(scrollYProgress, [0, 1], ['0%', '7%']);
 
   return (
     <section
       ref={containerRef}
-      className="pt-28 sm:pt-36 pb-16 sm:pb-24"
+      className="pt-24 sm:pt-32 pb-14 sm:pb-20"
       aria-labelledby="hero-heading"
     >
       <div className="site-container">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Editorial Column */}
-          <motion.div
-            className="lg:col-span-6 space-y-6"
-            initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <p className="text-sm text-[#789B96] font-medium tracking-[-0.01em]">
+          <div className="lg:col-span-6 space-y-5">
+            <motion.p
+              className="text-sm text-[#789B96] font-medium tracking-[-0.01em]"
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              animate={pageReady ? { opacity: 1, y: 0 } : prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              transition={{ duration: 0.5, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+            >
               {studioInfo.role} · {studioInfo.location}
-            </p>
+            </motion.p>
 
             <h1 id="hero-heading" className="heading-hero text-[#E9ECEA] max-w-[16ch]">
-              {studioInfo.heroHeading}
+              {headlineLines.map((line, idx) => (
+                <span key={line} className="block overflow-hidden">
+                  <motion.span
+                    className="block"
+                    initial={prefersReduced ? false : { opacity: 0, y: '28%' }}
+                    animate={
+                      pageReady
+                        ? { opacity: 1, y: '0%' }
+                        : prefersReduced
+                          ? { opacity: 1 }
+                          : { opacity: 0, y: '28%' }
+                    }
+                    transition={{
+                      duration: 0.62,
+                      delay: 0.08 + idx * 0.07,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {line}
+                  </motion.span>
+                </span>
+              ))}
             </h1>
 
-            <p className="text-[var(--text-body-lg)] text-[#B9C0BE] max-w-[48ch] leading-relaxed">
+            <motion.p
+              className="text-[var(--text-body-lg)] text-[#B9C0BE] max-w-[46ch] leading-relaxed"
+              initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+              animate={pageReady ? { opacity: 1, y: 0 } : prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14 }}
+              transition={{ duration: 0.58, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
               {studioInfo.heroDescription}
-            </p>
+            </motion.p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <a
+            <motion.div
+              className="flex flex-wrap items-center gap-3.5 pt-2"
+              initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+              animate={pageReady ? { opacity: 1, y: 0 } : prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14 }}
+              transition={{ duration: 0.55, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <motion.a
                 href="#work"
+                whileHover={prefersReduced ? undefined : { y: -1.5 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.97 }}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-[999px] bg-[#E9ECEA] text-[#171A1C] text-sm font-medium hover:bg-[#C9D99B] transition-colors duration-200"
               >
                 <span>View selected work</span>
                 <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-              <a
+              </motion.a>
+              <motion.a
                 href="#contact"
+                whileHover={prefersReduced ? undefined : { y: -1.5 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.97 }}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-[999px] glass-frosted glass-interactive text-[#E9ECEA] text-sm font-medium"
               >
                 <span>Inquire for 2026</span>
                 <ArrowUpRight className="w-4 h-4 text-[#C9D99B]" aria-hidden="true" />
-              </a>
-            </div>
-          </motion.div>
+              </motion.a>
+            </motion.div>
+          </div>
 
           {/* Right Photographic + Glass Composition */}
           <motion.div
             className="lg:col-span-6"
-            initial={prefersReduced ? false : { opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            initial={
+              prefersReduced
+                ? false
+                : { opacity: 0, y: 18, clipPath: 'inset(4% 0% 0% 0% round 28px)' }
+            }
+            animate={
+              pageReady
+                ? { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 28px)' }
+                : prefersReduced
+                  ? { opacity: 1 }
+                  : { opacity: 0, y: 18, clipPath: 'inset(4% 0% 0% 0% round 28px)' }
+            }
+            transition={{ duration: 0.78, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="relative rounded-[28px] overflow-hidden border border-[#E9ECEA]/12 bg-[#24292B] aspect-[4/3] sm:aspect-[16/11] lg:aspect-[5/4]">
+            <div className="relative rounded-[28px] overflow-hidden border border-[#E9ECEA]/12 bg-[#24292B] aspect-[4/3] sm:aspect-[16/11] lg:aspect-[5/4] max-h-[480px] w-full">
               <motion.img
                 src="/images/hero-architecture.webp"
                 alt="Contemporary dark glass and concrete architectural facade reflecting muted northern light"
@@ -76,6 +125,7 @@ export function HeroSection() {
                 height={960}
                 loading="eager"
                 decoding="async"
+                fetchPriority="high"
               />
 
               {/* Subtle bottom scrim for legibility */}
