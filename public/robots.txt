@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kieran-studio.example/sitemap-index.xml

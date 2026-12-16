@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects, getAdjacentProjects, type Project } from '../../data/projects';
+import { studioInfo } from '../../data/studio';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { previous, next } = getAdjacentProjects(project.slug);
+
+const projectJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: project.title,
+  description: project.summary,
+  datePublished: project.year,
+  creator: {
+    '@type': 'Person',
+    name: studioInfo.name,
+  },
+  image: new URL(project.coverImage, studioInfo.siteUrl).toString(),
+};
+---
+
+<BaseLayout
+  title={`${project.title} — ${studioInfo.name}`}
+  description={project.summary}
+  image={project.coverImage}
+  canonicalPath={`/projects/${project.slug}`}
+  jsonLd={projectJsonLd}
+>
+  <article class="pt-28 sm:pt-36 pb-16 sm:pb-24">
+    <div class="site-container space-y-12 sm:space-y-16">
+      {/* Top Navigation Back Link */}
+      <div>
+        <a
+          href="/#work"
+          class="inline-flex items-center gap-2 text-sm text-[#B9C0BE] hover:text-[#E9ECEA] transition-colors"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Back to selected works</span>
+        </a>
+      </div>
+
+      {/* Project Header */}
+      <header class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+        <div class="lg:col-span-8 space-y-4">
+          <p class="text-sm font-mono-tech text-[#789B96]">
+            {project.year} · {project.category}
+          </p>
+          <h1 class="heading-hero text-[#E9ECEA]">{project.title}</h1>
+          <p class="text-[var(--text-body-lg)] text-[#B9C0BE] max-w-[54ch] leading-relaxed">
+            {project.summary}
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 glass-translucent rounded-[20px] p-5 space-y-3 text-sm">
+          <div class="flex justify-between gap-4 border-b hairline pb-2.5">
+            <span class="text-[#8F9896]">Client</span>
+            <span class="text-[#E9ECEA] text-right">{project.client}</span>
+          </div>
+          <div class="flex justify-between gap-4 border-b hairline pb-2.5">
+            <span class="text-[#8F9896]">Role</span>
+            <span class="text-[#E9ECEA] text-right">{project.role.join(', ')}</span>
+          </div>
+          <div class="flex justify-between gap-4">
+            <span class="text-[#8F9896]">Deliverables</span>
+            <span class="text-[#E9ECEA] text-right">{project.deliverables.join(', ')}</span>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Cover Image */}
+      <figure class="rounded-[28px] overflow-hidden border border-[#E9ECEA]/12 bg-[#24292B] aspect-[16/9]">
+        <img
+          src={project.coverImage}
+          alt={project.coverAlt}
+          class="w-full h-full object-cover"
+          style={`object-position: ${project.coverPosition ?? 'center'}`}
+          loading="eager"
+          decoding="async"
+        />
+      </figure>
+
+      {/* Editorial Narrative */}
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 pt-4">
+        <div class="lg:col-span-4">
+          <h2 class="heading-sub text-[#E9ECEA]">Overview</h2>
+        </div>
+        <div class="lg:col-span-8 space-y-8 text-[#B9C0BE] leading-relaxed">
+          <p class="text-[var(--text-body-lg)] text-[#E9ECEA]/90">{project.overview}</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t hairline">
+            <div class="space-y-2.5">
+              <h3 class="font-display text-base font-medium text-[#E9ECEA]">The Challenge</h3>
+              <p class="text-sm leading-relaxed">{project.challenge}</p>
+            </div>
+            <div class="space-y-2.5">
+              <h3 class="font-display text-base font-medium text-[#E9ECEA]">The Direction</h3>
+              <p class="text-sm leading-relaxed">{project.solution}</p>
+            </div>
+          </div>
+
+          <div class="glass-inset rounded-[20px] p-6 space-y-3">
+            <h3 class="text-xs font-mono-tech text-[#C9D99B]">System &amp; Engineering Notes</h3>
+            <ul class="space-y-2.5 text-sm text-[#E9ECEA]/90">
+              {project.architectureNotes.map((note) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#789B96] mt-2 shrink-0" aria-hidden="true" />
+                  <span>{note}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Gallery */}
+      {project.gallery.length > 0 && (
+        <section class="space-y-6 pt-4" aria-label="Project visuals">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            {project.gallery.map((item) => (
+              <figure
+                class={`space-y-3 ${
+                  item.aspect === 'wide' && project.gallery.length === 1 ? 'md:col-span-2' : ''
+                }`}
+              >
+                <div class="rounded-[22px] overflow-hidden border border-[#E9ECEA]/12 bg-[#24292B] aspect-[16/10]">
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    class="w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption class="text-xs text-[#8F9896] px-1">{item.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Adjacent Project Navigation */}
+      <nav
+        aria-label="More projects"
+        class="pt-12 border-t hairline grid grid-cols-1 sm:grid-cols-2 gap-4"
+      >
+        {previous && (
+          <a
+            href={`/projects/${previous.slug}`}
+            class="glass-translucent glass-interactive rounded-[20px] p-5 space-y-1 block"
+          >
+            <span class="text-xs font-mono-tech text-[#8F9896]">Previous project</span>
+            <span class="block font-display text-lg text-[#E9ECEA]">{previous.title}</span>
+          </a>
+        )}
+        {next && (
+          <a
+            href={`/projects/${next.slug}`}
+            class="glass-translucent glass-interactive rounded-[20px] p-5 space-y-1 block sm:text-right"
+          >
+            <span class="text-xs font-mono-tech text-[#8F9896]">Next project</span>
+            <span class="block font-display text-lg text-[#E9ECEA]">{next.title}</span>
+          </a>
+        )}
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

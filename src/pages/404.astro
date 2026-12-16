@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { studioInfo } from '../data/studio';
+---
+
+<BaseLayout
+  title={`Page Not Found — ${studioInfo.name}`}
+  description="The page you requested could not be found."
+>
+  <section class="pt-36 sm:pt-44 pb-24">
+    <div class="site-container">
+      <div class="max-w-[560px] glass-frosted rounded-[28px] p-8 sm:p-12 space-y-5">
+        <p class="text-xs font-mono-tech text-[#C9D99B]">404 · Not Found</p>
+        <h1 class="heading-section text-[#E9ECEA]">This page does not exist.</h1>
+        <p class="text-[#B9C0BE] leading-relaxed">
+          The link may be outdated, or the project you are looking for has moved. You can return to the homepage or browse selected works.
+        </p>
+        <div class="pt-2 flex flex-wrap gap-3">
+          <a
+            href="/"
+            class="inline-flex items-center px-5 py-2.5 rounded-[999px] bg-[#E9ECEA] text-[#171A1C] text-sm font-medium hover:bg-[#C9D99B] transition-colors"
+          >
+            Return home
+          </a>
+          <a
+            href="/#work"
+            class="inline-flex items-center px-5 py-2.5 rounded-[999px] glass-smoked text-[#E9ECEA] text-sm font-medium"
+          >
+            Selected works
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

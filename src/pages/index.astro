@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { HeroSection } from '../components/HeroSection';
+import { SelectedWorks } from '../components/SelectedWorks';
+import { AboutSection } from '../components/AboutSection';
+import { ExpertiseSection } from '../components/ExpertiseSection';
+import { ApproachSection } from '../components/ApproachSection';
+import { ContactSection } from '../components/ContactSection';
+---
+
+<BaseLayout>
+  <HeroSection client:load />
+  <SelectedWorks client:visible />
+  <AboutSection client:visible />
+  <ExpertiseSection client:visible />
+  <ApproachSection client:visible />
+  <ContactSection client:visible />
+</BaseLayout>
